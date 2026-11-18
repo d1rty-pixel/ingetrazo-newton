@@ -1,5 +1,11 @@
 # Test and measurement runs
 
+## Host update to IngeTrazo 0.6.2.1 (Linux, 18 November 2026)
+
+Host moved from `ffc7187` (v0.6.1) to `8dbed76` (v0.6.2.1, 308 commits, Extension API still 2, only additive API changes: `add_panel(icon=)`, `add_sheet_annotations`). Full suite before the test changes: 451 passed, 2 failed in 573 s. The host crash in `ScenesPanel._on_add` after a refused command is gone with the rewritten Scenes panel; the two tests failed only on its old internals (`ScenesPanel.list`) and on *Add scene* bypassing the history, which it no longer does (it is refused during the simulation like every other edit). After adapting the two tests: `2 passed` (`pytest tests/test_interface.py -k "properties_actions_are_refused or direct_view_settings"`).
+
+Sidebar tab icon (`icons.dock_icon`, only on hosts with `set_dock_icon`): on 0.6.2.1 `pytest tests/test_interface.py tests/test_icons.py -k "sidebar_tab or icon"`: 76 passed. Against 0.6.1 (`ffc7187` checked out temporarily) `pytest tests/test_interface.py tests/test_icons.py tests/test_controls_dock.py -k "sidebar or icon or dock or palette"`: 112 passed, 1 failed in 114 s; the failure is the new 0.6.2 tab icon test, which expects the icon 0.6.1 deliberately does not get. The 0.6.1 fallback test passes there.
+
 ## Release 0.16.0 full suite (Linux, 11 November 2026)
 
 Canonical full suite on `main` before the release commit, host pinned at `ffc7187`: 451 passed, 2 failed in 580 s. The two failures are the known host crash in `ScenesPanel._on_add` after a refused command (`test_properties_actions_are_refused_during_the_simulation`, `test_direct_view_settings_during_the_simulation_stay_in_the_workspace`, see known issues); they are unrelated to the changes of this release.

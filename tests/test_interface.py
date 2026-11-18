@@ -2218,9 +2218,6 @@ def test_properties_actions_are_refused_during_the_simulation(panel,qtapp):
         rows = tray.components._components_in_model()
         groups = next(gs for _n,_f,gs,_t in rows if clone in gs)
         dict((t,cb) for t,cb,*_ in tray.components._in_model_actions(groups))["Keep in File"]()
-    def delete_scene():
-        tray.scenes._on_add();tray.scenes.refresh()
-        tray.scenes.list.setCurrentRow(0);tray.scenes._on_delete()
     run_refused(ws,[
         ("entity info name",rename_info),
         ("part rename",lambda:first().setText(0,"Renamed part")),
@@ -2230,10 +2227,11 @@ def test_properties_actions_are_refused_during_the_simulation(panel,qtapp):
         ("reassemble",tray.parts._on_reassemble),
         ("material finish",lambda:tray.materials._set_finish("Steel","metal")),
         ("keep in file",keep_in_file),
-        ("delete scene",delete_scene),
+        ("add scene",tray.scenes._on_add),
     ])
     assert message_text(panel.controls)==REFUSED
     assert group_state(holder)==state and not changed_meshes(ws.marks)
+    assert not ws.scene.saved_views and not panel.app.scene.saved_views
     panel.session.reset()
     assert group_state(holder)==state
 
@@ -2251,9 +2249,8 @@ def test_direct_view_settings_during_the_simulation_stay_in_the_workspace(panel,
     # These bypass the history in the host too; they act on the workspace's copies.
     win.layers_dock.panel.set_visible(["Newton test layer"],False)
     win.project_browser.outliner.set_section_fill(not fill)
-    win.tray.scenes._on_add()
     ws.scene.select([leaf]);win.bim_tray.bim._on_tag()
-    assert not ws.scene.layer("Newton test layer").visible and ws.scene.saved_views and leaf.ifc
+    assert not ws.scene.layer("Newton test layer").visible and leaf.ifc
     assert win._parked["scene"] is doc
     assert doc.layer("Newton test layer").visible and doc.display_style.section_fill==fill
     assert not doc.saved_views and [group_state(g) for g in source]==states
@@ -3096,3 +3093,29 @@ def test_coupling_picker_offers_motor_axes_but_not_passive_ones(panel):
     panel.app.viewport.notify_scene_changed()
     offered = {uid for uid,_,_ in panel.coupling_editor.candidates()}
     assert turret.uid in offered and upper.uid not in offered
+
+
+def test_the_sidebar_tab_shows_the_newton_drawing_and_follows_the_palette(panel,qtapp):
+    from PySide6.QtWidgets import QTabBar
+    from shiboken6 import getCppPointer
+    win = panel.app.window
+    qtapp.processEvents()
+    # Without an icon of its own the host would put the title's initial on the tab.
+    assert not panel.dock.windowIcon().isNull() and not panel.dock.property("icon_letter")
+    address = getCppPointer(panel.dock)[0]
+    def tab_icons():
+        return [bar.tabIcon(i).cacheKey() for bar in win.findChildren(QTabBar) if bar.parent() is win
+                for i in range(bar.count()) if int(bar.tabData(i) or 0)==address]
+    panel.refresh_icons()
+    assert tab_icons()==[panel.dock.windowIcon().cacheKey()]
+
+
+def test_the_sidebar_tab_stays_as_it_was_on_a_host_without_tab_icons(qtapp):
+    from PySide6.QtWidgets import QDockWidget,QMainWindow,QWidget
+    from newton.icons import dock_icon
+    win = QMainWindow()  # 0.6.1: no set_dock_icon, tabs named in text
+    dock = QDockWidget("Newton",win);dock.setWidget(QWidget())
+    win.addDockWidget(Qt.RightDockWidgetArea,dock)
+    dock_icon(dock,"panel")
+    assert dock.windowIcon().isNull()
+    win.deleteLater()

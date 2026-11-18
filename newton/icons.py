@@ -93,6 +93,29 @@ def attach(widget,name,size=20):
     return widget
 
 
+def dock_icon(dock,name):
+    """Give a side tray tab the drawing on hosts whose tabs show only an icon (0.6.2 and later).
+
+    0.6.1 names its tabs in text and has no ``set_dock_icon``; there the tab stays as it was. Qt
+    copies a dock's icon into its tab only when the tab forms, so a tab that already exists (a
+    palette change) gets the new icon directly; the tab's data holds the dock's address."""
+    window = dock.parentWidget()
+    if window is None or not hasattr(window,"set_dock_icon"):
+        return
+    drawn = icon(name)
+    dock.setWindowIcon(drawn)
+    from PySide6.QtWidgets import QTabBar
+    address = shiboken6.getCppPointer(dock)[0]
+    for bar in window.findChildren(QTabBar):
+        if bar.parent() is not window:
+            continue
+        for i in range(bar.count()):
+            try:
+                if int(bar.tabData(i) or 0)==address:bar.setTabIcon(i,drawn)
+            except (TypeError,ValueError):
+                pass
+
+
 def repaint():
     # A Python wrapper can outlive its deleted widget, so the weak registry keeps the entry.
     for widget,(name,size) in list(_attached.items()):

@@ -218,4 +218,4 @@ Newton uses the Python package `newton`, the model key `group.ext["newton"]`, th
 - Bounce is an approximation through MuJoCo's contact damping. The optional ground is an infinite plane at Z=0.
 - Ball joints exist only as connections (no ball axis with drive or limits). No universal joints, replay, magnetism, buoyancy or SketchyPhysics script compatibility yet.
 - One simulation per window; the workspace blocks switching projects. No guaranteed frame rate for large models.
-- IngeTrazo's 0.x API is subject to change. Checked was v0.6.1, commit `ffc7187bbaf8222ea5f5f19e33f6c4ed81ad4ad5`.
+- IngeTrazo's 0.x API is subject to change. Checked was v0.6.2.1, commit `8dbed761dca99dcae76efd9cd3025bfa5b8014d8`; Newton also runs on v0.6.1.

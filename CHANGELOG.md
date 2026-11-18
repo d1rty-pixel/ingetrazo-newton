@@ -4,6 +4,11 @@ Notable changes to Newton, the physics extension for IngeTrazo. Versions follow 
 
 ## Unreleased
 
+### Changed
+
+- Checked with IngeTrazo 0.6.2.1 (Extension API 2, unchanged). *Add scene* in the host's new Scenes panel is refused during a simulation like every other model edit; on 0.6.1 the host failed with an error at that point.
+- IngeTrazo 0.6.2 shows the sidebar tabs as icons only: the Newton tab now shows Newton's own drawing (following light and dark themes) instead of the letter "N". On 0.6.1 the tab keeps its text as before; Newton still runs there.
+
 ## 0.16.0 — 2026-11-11
 
 ### Added

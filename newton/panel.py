@@ -17,7 +17,7 @@ from .joints import PlacementTool
 from .interaction import ReferencePickTool
 from .references import install,validate_reference
 from .worker import joint_settings,resolve_couplings
-from .icons import attach,icon
+from .icons import attach,dock_icon,icon
 from .toolbar import build,decorate,redecorate,physical_label,pictogram_check,compact
 from .range_control import scroll_safe
 from .i18n import tr
@@ -425,6 +425,8 @@ class NewtonPanel(QWidget):
         self.controls.refresh_icons()
         self.environment.restyle()
         redecorate()
+        if getattr(self,"dock",None) is not None:
+            dock_icon(self.dock,"panel")
 
     def browser_kind(self,group):
         if KEY not in (group.ext or {}):
