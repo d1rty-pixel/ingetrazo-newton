@@ -426,7 +426,7 @@ class NewtonPanel(QWidget):
         self.environment.restyle()
         redecorate()
         if getattr(self,"dock",None) is not None:
-            dock_icon(self.dock,"panel")
+            dock_icon(self.dock,"newton")
 
     def browser_kind(self,group):
         if KEY not in (group.ext or {}):

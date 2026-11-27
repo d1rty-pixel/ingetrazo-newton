@@ -3116,6 +3116,6 @@ def test_the_sidebar_tab_stays_as_it_was_on_a_host_without_tab_icons(qtapp):
     win = QMainWindow()  # 0.6.1: no set_dock_icon, tabs named in text
     dock = QDockWidget("Newton",win);dock.setWidget(QWidget())
     win.addDockWidget(Qt.RightDockWidgetArea,dock)
-    dock_icon(dock,"panel")
+    dock_icon(dock,"newton")
     assert dock.windowIcon().isNull()
     win.deleteLater()

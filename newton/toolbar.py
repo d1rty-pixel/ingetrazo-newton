@@ -194,7 +194,7 @@ def build(panel):
          ("unlink","unlink","Detach reference body",panel.detach_reference,"Keep the current placement")],
         [("free","movable","Movable",lambda:panel.mark("dynamic"),"Make the selection movable"),
          ("fixed","fixed","Fixed",lambda:panel.mark("static"),"Fix the selection")],
-        [("panel","panel","Newton properties",panel.show_sidebar,"Show properties of the selection")],
+        [("panel","newton","Newton properties",panel.show_sidebar,"Show properties of the selection")],
         [("controls","controls","Controls",panel.controls.toggle,"Show or hide the control panel")]])
     simulation = bar(tr("Newton Simulation"),"newton_simulation",[
         [("play","play","Start / pause",panel.start_or_pause,"Run or pause the simulation"),

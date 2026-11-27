@@ -13,7 +13,7 @@ def setup(app):
     dock = app.add_panel(tr("Newton"), panel)
     panel.dock = dock
     from .icons import dock_icon
-    dock_icon(dock, "panel")
+    dock_icon(dock, "newton")
     app.add_menu_action(tr("Newton…"), lambda: app.show_panel(dock),
                         tip=tr("Configure bodies and run Newton"))
     view = app.add_menu_action(tr("Show collision shapes"),lambda:panel.show_colliders.setChecked(not panel.show_colliders.isChecked()))

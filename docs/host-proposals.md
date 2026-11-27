@@ -4,7 +4,9 @@ Ideas for IngeTrazo itself, found while working on Newton: fixes, extension poin
 
 Newton is always developed against the pinned host version (see [AGENTS.md](../AGENTS.md)). An entry here never blocks, postpones or reshapes Newton work; the Newton-side solution is built anyway. When a proposal lands in a host version that Newton pins, replace the Newton workaround and remove the entry.
 
-File references are to the host commit pinned in [AGENTS.md](../AGENTS.md) ("Development setup") when the entry was written or last updated (2026-11-18: `8dbed76`, v0.6.2.1; 2026-11-09: `ffc7187`, v0.6.1; entries written before that refer to `e61132a`, v0.6.0).
+File references are to the host commit pinned in [AGENTS.md](../AGENTS.md) ("Development setup") when the entry was written or last updated (2026-11-27: `531727f`, v0.6.3.3, where `views/viewport.py` became the package `views/viewport/`; 2026-11-18: `8dbed76`, v0.6.2.1; 2026-11-09: `ffc7187`, v0.6.1; entries written before that refer to `e61132a`, v0.6.0).
+
+Landed and removed with the move to 0.6.3.3: #1241 (`History.execute` returns whether the command ran; Simplify Mesh and the Tray and Browser callers stop after a refusal), #1242 (refused commands in `run_python` reported as rolled back), #1243 (placing a group respects the workspace tool filter) and #1244 (`ShortcutsPanel.reload()`, used by `refresh_shortcut_page` in `newton/preferences.py` when present).
 
 Status values: **idea** (noted, not proposed), **proposed** (issue or pull request upstream, link it), **accepted** (merged upstream, not yet pinned), **rejected** (upstream declined; keep the reason).
 
@@ -71,13 +73,6 @@ Each entry states: what was found in the host, the proposal, what Newton could r
 - **Proposal:** keep them per cache entry, so a mesh drawn in two documents stays correct in both.
 - **Newton:** could drop `pending_redraws` in `session.py`, which saves the flags of the document's meshes at Start and sets them again at Reset.
 
-## Simplify Mesh after a refused command
-
-- **Status:** proposed, [ingelibre/ingetrazo#1241](https://github.com/ingelibre/ingetrazo/pull/1241)
-- **Found:** 2026-11-05
-- **Host today:** `_on_simplify_mesh` (`views/main_window.py`) reads `history.undo_stack[-1]` after `execute`; when the command was refused (`last_rejected`) the stack can be empty and it raises `IndexError`.
-- **Proposal:** check `last_rejected` and show it, as `tools/move.py` does.
-
 ## Opening a refused group reports "Editing"
 
 - **Status:** proposed, as a comment on [ingelibre/ingetrazo#1232](https://github.com/ingelibre/ingetrazo/issues/1232#issuecomment-6689339377) (read-only workspace)
@@ -113,15 +108,6 @@ Each entry states: what was found in the host, the proposal, what Newton could r
 - **Newton:** removes `python -E` as a workaround need and `clean_env`/`worker_environment` (`newton/runtime_setup.py`, `newton/session.py`).
 - **Others:** any extension that starts an external Python or tool.
 
-## Report refused commands to the Python console and the MCP bridge
-
-- **Status:** proposed, [ingelibre/ingetrazo#1242](https://github.com/ingelibre/ingetrazo/pull/1242)
-- **Found:** 2026-11-05, testing virtual controls through the MCP bridge during a simulation
-- **Host today:** `run_transactional` (`core/ai.py`, line 420) runs the code inside one `SnapshotImport` through `history.execute` and reads only `history.last_error`. When a history refuses the command before it runs (`last_rejected`), the code never runs, stdout stays empty and the result says `changed: True`; `scripts/ingetrazo_mcp.py` then prints only "(changed: True)".
-- **Proposal:** check `history.last_rejected` after `execute`; return it as an error (or a separate `rejected` field) with `changed: False`, and let the MCP bridge print it.
-- **Newton:** the simulation's `ReadOnlyHistory` (`newton/session.py`) refuses every command on purpose, so a script or AI tool cannot change the model during a simulation. With this, the caller learns why nothing happened instead of seeing a silent success.
-- **Others:** any workspace or extension that refuses commands, and every user of the Python console.
-
 ## Press and release for shortcut actions
 
 - **Status:** idea
@@ -130,15 +116,6 @@ Each entry states: what was found in the host, the proposal, what Newton could r
 - **Proposal:** let an action opt in to hold semantics, for example a host signal `pressed(action)` / `released(action)` for actions with a flag such as `action.setProperty("ingetrazo_hold", True)`, fired once per press (no auto-repeat) and once on release, also when the window loses focus while the key is held.
 - **Newton:** enables the trigger mode *momentary* (a control holds its key value while the key is down) without an application-wide key event filter beside the host's shortcut handling ([backlog.md](backlog.md), "Virtual controls and key bindings", item *momentary*).
 - **Others:** any extension or tool with hold-to-act keys (temporary views, push-to-talk style modifiers, jog controls).
-
-## Shortcut page that follows added and removed actions
-
-- **Status:** proposed, [ingelibre/ingetrazo#1244](https://github.com/ingelibre/ingetrazo/pull/1244)
-- **Found:** 2026-11-05, Newton key slots
-- **Host today:** `ShortcutsPanel` (`views/shortcuts.py`, line 387) collects the window's actions once, when the preferences dialog is built, and `assign` checks clashes only against that list. An action an extension adds or removes while the dialog is open is missing from the list and from the clash check, so two actions can end up on one key (Qt then fires neither).
-- **Proposal:** a public `ShortcutsPanel.reload()`, or let the page re-collect the actions whenever it is shown and before every `assign`.
-- **Newton:** removes `refresh_shortcut_page` (`newton/preferences.py`), which writes `PreferencesDialog._shortcuts._actions` and calls `_fill()`.
-- **Others:** any extension whose commands change at runtime.
 
 ## A bottom panel area for extensions
 
@@ -165,22 +142,6 @@ Each entry states: what was found in the host, the proposal, what Newton could r
 - **Host today:** dragging the Parts explode slider (`views/tray.py:1964–1992` → `core/explode.py:87–97`, `apply_explode`) sets `xform` and `explode_offset` on the parts directly; release restores them (`explode.restore`) and only the final step goes through `history.execute`.
 - **Proposal:** draw the preview as a display-only offset (see "Display transforms without changing the scene"), or skip the preview when the history refuses commands.
 - **Newton:** with its own child groups per clone the preview no longer reaches the document; a read-only workspace would make that independent of how Newton clones.
-
-## Placing a group bypasses the workspace tool filter
-
-- **Status:** proposed, [ingelibre/ingetrazo#1243](https://github.com/ingelibre/ingetrazo/pull/1243)
-- **Found:** 2026-11-06, audit of Browser and Tray actions during a simulation
-- **Host today:** `MainWindow._start_place` (`views/main_window.py:7388`) activates `PlaceGroupTool` without the workspace's `_tool_filter`, which `_activate_tool` (`:3586`) enforces. Library insert and *Place a Copy* use it; in Newton's simulation the click's `InsertGroupCommand` is then refused.
-- **Proposal:** route `_start_place` through the same filter.
-- **Others:** every workspace that restricts tools.
-
-## Callers carry on after a refused command
-
-- **Status:** proposed, [ingelibre/ingetrazo#1241](https://github.com/ingelibre/ingetrazo/pull/1241)
-- **Found:** 2026-11-06, audit of Browser and Tray actions during a simulation
-- **Host today:** `History.execute` (`core/history.py:239`, unchanged in 0.6.2.1) returns `None`, so callers cannot tell a refusal from success. `MaterialsPanel._restamp` (`views/tray.py:2648–2680`) updates the paint tool and reports "Material … updated" after a refusal; `_place_view` with `open_sheet` (`views/outliner.py:3756–3769`) would raise `ValueError`. (`ScenesPanel._on_add` raised `IndexError` after a refusal in 0.6.1; the rewritten Scenes panel of 0.6.2 no longer does, but still selects the scene that was never added, `views/tray.py:5369–5371`.) "Simplify Mesh after a refused command" above has the same cause.
-- **Proposal:** let `execute` return whether the command ran, or have these callers check `history.last_rejected`.
-- **Others:** any workspace or extension that refuses commands.
 
 ## Panel tab icons that follow the theme for extensions
 

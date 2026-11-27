@@ -1,5 +1,9 @@
 # Test and measurement runs
 
+## Host update to IngeTrazo 0.6.3.3 (Linux, 27 November 2026)
+
+Host moved from `8dbed76` (v0.6.2.1) to `531727f` (v0.6.3.3; Extension API still 2, additions only: resource library, `add_snap_toggle`; `views/viewport.py` is now the package `views/viewport/`). Newton's four upstream pull requests (#1241–#1244) are part of 0.6.3. Full suite before any change: 455 passed in 634 s. Afterwards `ReadOnlyHistory.execute` returns `False` like the host's `execute` now does, and `refresh_shortcut_page` uses `ShortcutsPanel.reload()` where it exists: `pytest tests/test_key_slots.py tests/test_key_bindings.py tests/test_interface.py -k "slot or shortcut or key or refus or simulation"`: 64 passed in 131 s.
+
 ## Host update to IngeTrazo 0.6.2.1 (Linux, 18 November 2026)
 
 Host moved from `ffc7187` (v0.6.1) to `8dbed76` (v0.6.2.1, 308 commits, Extension API still 2, only additive API changes: `add_panel(icon=)`, `add_sheet_annotations`). Full suite before the test changes: 451 passed, 2 failed in 573 s. The host crash in `ScenesPanel._on_add` after a refused command is gone with the rewritten Scenes panel; the two tests failed only on its old internals (`ScenesPanel.list`) and on *Add scene* bypassing the history, which it no longer does (it is refused during the simulation like every other edit). After adapting the two tests: `2 passed` (`pytest tests/test_interface.py -k "properties_actions_are_refused or direct_view_settings"`).

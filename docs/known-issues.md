@@ -34,10 +34,9 @@ Status values: **open** (confirmed, not fixed), **observation** (reported, cause
 - **Audited 2026-11-06:** every Browser (`views/outliner.py`) and Tray (`views/tray.py`) action in the pinned host: they go through `history.execute` and are refused, are stopped by another guard, or change only the workspace's own copies (layers, scenes, section display, BIM tags). Two Tray actions and Edit ▸ Copy changed the document's nested groups directly (Parts explode preview, *Place a Copy*, `copy_group`); they no longer reach the document since clones have their own nested groups. Tests cover each action family.
 - **Remaining gaps:**
   - Code that changes a mesh without `history.execute` (another extension, a host script) is not stopped; changes to geometry, winding and face attributes are only reported after the simulation. Not detected: reordering a loop that keeps its first two vertices, the face `interior` flag, and changes inside attribute values that neither `marshal`, `pickle` nor `repr` reflect.
-  - Simplify Mesh in the simulation, with loose faces present, raises an `IndexError` in the host after the refused command. Nothing is changed.
-  - `PlaceGroupTool` becomes active in the simulation despite the tool filter (library insert, *Place a Copy*); its click is refused.
+  - Before IngeTrazo 0.6.3 only (fixed upstream by #1241 and #1243): Simplify Mesh in the simulation, with loose faces present, raises an `IndexError` in the host after the refused command, and `PlaceGroupTool` becomes active despite the tool filter (library insert, *Place a Copy*); its click is refused. Nothing is changed in either case.
 - **Cost:** the fingerprint adds about 65 ms at Start and per check at Reset (run twice) on a model with 250,000 vertices and 248,000 faces.
-- Host proposals: "Read-only document or workspace", "Frozen meshes", "A mesh revision that covers every change", "Copying a group changes its source", "Parts explode preview changes the model outside history", "Placing a group bypasses the workspace tool filter", "Callers carry on after a refused command".
+- Host proposals: "Read-only document or workspace", "Frozen meshes", "A mesh revision that covers every change", "Copying a group changes its source", "Parts explode preview changes the model outside history".
 
 ## Every simulation frame rebuilds the viewport caches
 

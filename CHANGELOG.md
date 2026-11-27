@@ -6,8 +6,9 @@ Notable changes to Newton, the physics extension for IngeTrazo. Versions follow 
 
 ### Changed
 
+- Checked with IngeTrazo 0.6.3.3 (Extension API 2, unchanged). With 0.6.3, Simplify Mesh no longer fails with an error during a simulation, and inserting a component from the library or *Place a Copy* is no longer started there at all. Key slots added or removed while the preferences are open appear in the shortcut page right away, with the menu they live in.
 - Checked with IngeTrazo 0.6.2.1 (Extension API 2, unchanged). *Add scene* in the host's new Scenes panel is refused during a simulation like every other model edit; on 0.6.1 the host failed with an error at that point.
-- IngeTrazo 0.6.2 shows the sidebar tabs as icons only: the Newton tab now shows Newton's own drawing (following light and dark themes) instead of the letter "N". On 0.6.1 the tab keeps its text as before; Newton still runs there.
+- IngeTrazo 0.6.2 shows the sidebar tabs as icons only: the Newton tab now shows a Newton's cradle (following light and dark themes and the accent colour) instead of the letter "N"; the toolbar button *Newton properties* shows the same drawing. On 0.6.1 the tab keeps its text as before; Newton still runs there.
 
 ## 0.16.0 — 2026-11-11
 

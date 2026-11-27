@@ -41,6 +41,7 @@ class ReadOnlyHistory(History):
         self.last_error = None
         self.last_rejected = tr("The model cannot be edited during the simulation. Reset the simulation first.")
         self.refused(self.last_rejected)
+        return False    # IngeTrazo 0.6.3: execute reports whether the command ran
 
 
 def mesh_marks(scene):

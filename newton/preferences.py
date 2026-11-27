@@ -268,9 +268,11 @@ class NewtonPreferences(QWidget):
 
 
 def refresh_shortcut_page(dialog):
-    """Host adapter: the shortcut page lists its actions once, so new slots would miss clash checks."""
+    """Host adapter: before IngeTrazo 0.6.3 the shortcut page lists its actions once, so new slots would miss clash checks."""
     page = getattr(dialog,"_shortcuts",None)
     if page is None:return
+    if hasattr(page,"reload"):    # 0.6.3: also re-reads where each command lives
+        page.reload();return
     from views.shortcuts import collect_actions
     page._actions = collect_actions(page._window)
     page._fill()
