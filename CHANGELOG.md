@@ -4,6 +4,8 @@ Notable changes to Newton, the physics extension for IngeTrazo. Versions follow 
 
 ## Unreleased
 
+## 0.17.0 — 2026-12-08
+
 ### Changed
 
 - Checked with IngeTrazo 0.6.4.2 (Extension API 2, unchanged).

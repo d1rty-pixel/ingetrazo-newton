@@ -1,5 +1,9 @@
 # Test and measurement runs
 
+## Release 0.17.0 full suite (Linux under WSL 2, 8 December 2026)
+
+Canonical full suite on `main` before the release commit, host pinned at `7f8adf5` (v0.6.4.2 plus one commit): 460 passed in 912 s.
+
 ## Host update to IngeTrazo 0.6.4.2 (Linux under WSL 2, 8 December 2026)
 
 Host moved from `531727f` (v0.6.3.3) to `7f8adf5` (v0.6.4.2 plus one commit, 288 commits: Rust topology engine, live arrays, dynamic components, point clouds, an Apply button in Preferences, an icon line colour setting, temporary trays). Extension API 2 and `views/extension_api.py` unchanged; none of the open host proposals (#1231–#1235) landed. Full suite before any change: 455 passed in 839 s (the 0.6.3.3 update in the same environment: 634 s; not investigated). Afterwards the preferences adapter also overrides `PreferencesDialog.apply()`: `pytest tests/test_interface.py tests/test_key_slots.py tests/test_i18n.py -k "preferences or apply_commits or slot or i18n or shortcut"`: 27 passed in 78 s. The adapter defines `apply` only where the host has it; against 0.6.3.3 (`531727f` checked out temporarily) `pytest tests/test_interface.py -k "preferences or apply_commits"`: 6 passed, 1 skipped (the Apply test), on 0.6.4.2: 7 passed.

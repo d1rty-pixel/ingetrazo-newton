@@ -1,7 +1,7 @@
 """Newton: an isolated, reversible rigid-body simulation workspace."""
 from .i18n import tr
 
-__version__ = "0.16.0"
+__version__ = "0.17.0"
 
 
 def setup(app):
