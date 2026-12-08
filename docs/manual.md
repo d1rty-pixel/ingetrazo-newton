@@ -186,7 +186,7 @@ A profile overrides mass, friction, bounce, collision shape and mobility as well
 
 When applying, the body remembers the profile ID and the parameter state taken over. The sidebar shows **In sync**, **Local changes**, **Profile changed** or **Missing profile**. **Sync** takes over the current profile parameters and overwrites local deviations; axis position, names, geometry and reference body are kept. **Unlink** keeps the object values. The assignment is stored in the `.igz`; custom profiles live in the local IngeTrazo user settings.
 
-Under **Preferences → Newton → Profiles → Synchronise linked bodies (N)** the shared sync in the current model can be queued for **OK**; clicking again withdraws it. Profile values edited after queueing are used as well. The operation is fully checked beforehand and can be undone with one undo. Existing bodies without an assignment can be linked with **Link selection without changing values** without changing their parameters immediately. New axes still need placement in the sidebar.
+Under **Preferences → Newton → Profiles → Synchronise linked bodies (N)** the shared sync in the current model can be queued for **OK** (or **Apply**, which IngeTrazo 0.6.4 adds); clicking again withdraws it. Profile values edited after queueing are used as well. The operation is fully checked beforehand and can be undone with one undo. Existing bodies without an assignment can be linked with **Link selection without changing values** without changing their parameters immediately. New axes still need placement in the sidebar.
 
 ## Preferences, toolbar and language
 
@@ -218,4 +218,4 @@ Newton uses the Python package `newton`, the model key `group.ext["newton"]`, th
 - Bounce is an approximation through MuJoCo's contact damping. The optional ground is an infinite plane at Z=0.
 - Ball joints exist only as connections (no ball axis with drive or limits). No universal joints, replay, magnetism, buoyancy or SketchyPhysics script compatibility yet.
 - One simulation per window; the workspace blocks switching projects. No guaranteed frame rate for large models.
-- IngeTrazo's 0.x API is subject to change. Checked was v0.6.3.3, commit `531727ffa11597885e3bca161097bc289de1a490`; Newton also runs on v0.6.1.
+- IngeTrazo's 0.x API is subject to change. Checked was v0.6.4.2, commit `7f8adf5334d6f3574e1c6269233d77f8251760c8`; Newton also runs on v0.6.1.

@@ -260,6 +260,19 @@ def test_performance_is_visible_in_controls_and_pause_is_not_measured(panel,qtap
     panel.session.reset();assert panel.controls.performance_label.isHidden()
 
 
+def test_the_play_button_changes_only_when_play_and_pause_switch(panel,qtapp):
+    # A floating toolbar lays out again on every changed action; its buttons flickered while simulating.
+    play = panel.actions["play"];changes = []
+    play.changed.connect(lambda:changes.append(1))
+    seed_demo(panel,"Cubes");panel.start_or_pause();wait(qtapp,lambda:panel.session.ready)
+    start = len(changes)
+    for _ in range(20):panel.refresh()
+    wait(qtapp,lambda:panel.session.performance.get("speed") is not None)
+    assert panel.session.running and len(changes)==start
+    panel.session.toggle();assert len(changes)==start+1
+    panel.session.reset()
+
+
 def test_flexible_sidebar_edits_and_external_session_reset(panel,qtapp):
     from newton.flexible import make
     from newton.model import AddDemo
@@ -1626,6 +1639,43 @@ def test_preferences_bulk_sync_is_staged_cancel_safe_and_one_undo(panel):
     finally:
         if old is None:st.remove(profiles.STORE)
         else:st.setValue(profiles.STORE,old)
+
+
+def test_preferences_apply_commits_the_newton_page_once_and_keeps_the_dialog(panel):
+    import copy
+    from PySide6.QtCore import QSettings
+    from views.preferences_dialog import PreferencesDialog
+    from newton import profiles
+    from newton.model import box,AddDemo,settings
+    if not hasattr(PreferencesDialog,"apply"):pytest.skip("host before 0.6.4 has no Apply button")
+    st = QSettings();key = "newton/show_colliders_by_default"
+    old,old_colliders = st.value(profiles.STORE),st.value(key)
+    st.remove(profiles.STORE);st.setValue(key,False)
+    try:
+        a,b = box('A',(0,0,1),(.1,.1,.1)),box('B',(1,0,1),(.1,.1,.1))
+        panel.app.viewport.history.execute(AddDemo([a,b]))
+        p = profiles.save_custom(profiles.from_group(a,'Shared'))
+        for g in (a,b):
+            panel.app.scene.select([g]);panel.refresh()
+            panel.apply_profile(p)
+        original = [copy.deepcopy(g.ext) for g in (a,b)]
+        dialog = PreferencesDialog(panel.app.window);page = dialog.newton_page;editor = page.profiles
+        page.colliders.setChecked(True)
+        editor.list.setCurrentRow(8);editor.parameters.mass.setValue(6);editor.sync_linked()
+        before = len(panel.app.viewport.history.undo_stack)
+        dialog.apply()
+        assert str(st.value(key)).lower()=="true"
+        assert all(settings(g)['mass']==6 for g in (a,b))
+        assert len(panel.app.viewport.history.undo_stack)==before+1
+        dialog.apply();dialog.accept()
+        assert len(panel.app.viewport.history.undo_stack)==before+1
+        panel.app.viewport.history.undo();assert [g.ext for g in (a,b)]==original
+        dialog.deleteLater()
+    finally:
+        if old is None:st.remove(profiles.STORE)
+        else:st.setValue(profiles.STORE,old)
+        if old_colliders is None:st.remove(key)
+        else:st.setValue(key,old_colliders)
 
 
 def test_bulk_profile_sync_preflights_all_bodies_without_partial_changes(panel):
@@ -3108,6 +3158,46 @@ def test_the_sidebar_tab_shows_the_newton_drawing_and_follows_the_palette(panel,
                 for i in range(bar.count()) if int(bar.tabData(i) or 0)==address]
     panel.refresh_icons()
     assert tab_icons()==[panel.dock.windowIcon().cacheKey()]
+
+
+def test_the_sidebar_tab_is_framed_while_the_host_opens_it_for_a_while(panel,qtapp,monkeypatch):
+    from PySide6.QtGui import QIcon,QPixmap
+    from views import main_window
+    win = panel.app.window
+    if not hasattr(win,"show_tray_temporarily"):pytest.skip("host before 0.6.4 has no temporary trays")
+    marker = QIcon(QPixmap(4,4))
+    monkeypatch.setattr(main_window,"_temporary_tab_icon",lambda icon:marker)
+    panel.dock.hide();qtapp.processEvents()
+    win.show_tray_temporarily(panel.dock);qtapp.processEvents()
+    assert panel.dock.windowIcon().cacheKey()==marker.cacheKey()
+    win.end_temporary_tray(panel.dock);qtapp.processEvents()
+    assert panel.dock.windowIcon().cacheKey()!=marker.cacheKey()
+    panel.dock.show();qtapp.processEvents()
+
+
+def test_the_sidebar_tab_follows_the_palette_in_the_floating_panels_window(panel,qtapp):
+    win = panel.app.window
+    if not hasattr(win,"set_panels_floating"):pytest.skip("host before 0.6.4 has no floating panels window")
+    win.set_panels_floating(True);qtapp.processEvents()
+    try:
+        assert panel.dock.parentWidget() is not win
+        before = panel.dock.windowIcon().cacheKey()
+        panel.refresh_icons()
+        assert panel.dock.windowIcon().cacheKey()!=before
+    finally:
+        win.set_panels_floating(False);qtapp.processEvents()
+
+
+def test_icons_take_the_host_icon_line_colour(panel):
+    from views import theme
+    from newton import icons
+    if not hasattr(theme,"save_icon_ink"):pytest.skip("host before 0.6.4 has no icon line colour")
+    old = theme.saved_icon_ink()
+    try:
+        theme.save_icon_ink("red")
+        assert icons.colours()[0]==theme.icon_ink().name()=="#e01b24"
+    finally:
+        theme.save_icon_ink(old)
 
 
 def test_the_sidebar_tab_stays_as_it_was_on_a_host_without_tab_icons(qtapp):

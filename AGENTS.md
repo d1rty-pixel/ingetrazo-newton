@@ -4,7 +4,7 @@ Guidance for coding agents and contributors working on Newton, a physics extensi
 
 ## Architecture
 
-- `newton/` is the extension package that IngeTrazo loads (`setup(app)` in `newton/__init__.py`). It targets IngeTrazo 0.6.3.3 / Extension API 2, must keep running on 0.6.1 (host API added later is used only behind a check, for example `hasattr`, with the 0.6.1 behaviour as fallback) and must not modify IngeTrazo core files. Where API 2 lacks a hook, Newton uses a local adapter (for example `preferences.py` wraps the host preferences dialog).
+- `newton/` is the extension package that IngeTrazo loads (`setup(app)` in `newton/__init__.py`). It targets IngeTrazo 0.6.4.2 / Extension API 2, must keep running on 0.6.1 (host API added later is used only behind a check, for example `hasattr`, with the 0.6.1 behaviour as fallback) and must not modify IngeTrazo core files. Where API 2 lacks a hook, Newton uses a local adapter (for example `preferences.py` wraps the host preferences dialog).
 - `newton/worker.py` is a standalone process: standard library, `mujoco` and `numpy` only, no Qt and no IngeTrazo imports. It speaks JSON lines prefixed with `NEWTON:` over stdin/stdout. `session.py` (simulation) and `collision_view.py` (collision preview) start it with `python -E -u worker.py` using the interpreter from `runtime.json` or the Runtime preference.
 - Model data lives in `group.ext["newton"]` and is saved in the `.igz`. Settings use the `newton/` QSettings prefix. Axis overlays, axis objects and connection objects (wire groups with `ext["newton"]["axis_of"]` or `["connection_of"]`, see `axis_objects.py`) use the reserved layer `Newton Axes`. The joint and `point_attachment` data stay authoritative; a history hook syncs the objects in the same undo step. There are no aliases for older names.
 - `runtime_setup.py` creates, checks and locates the runtime (Python 3.12 + MuJoCo in `<IngeTrazo data>/newton-runtime/`); it is standard library only, doubles as a command line (`python newton/runtime_setup.py --help`) and has two maintainer switches (`RUNTIME_SETUP_ENABLED`, `DOWNLOAD_UV`). `runtime_ui.py` is the preferences widget. The pinned `uv` hashes and `runtime-requirements.txt` must be updated together with `UV_VERSION`, `MUJOCO_VERSION` and `requirements-dev.txt`. See [docs/runtime-setup.md](docs/runtime-setup.md).
@@ -16,7 +16,7 @@ The tests import IngeTrazo itself, so a checkout of the exact host version must 
 
 ```bash
 git clone https://github.com/ingelibre/ingetrazo.git ingetrazo-source
-git -C ingetrazo-source checkout 531727ffa11597885e3bca161097bc289de1a490
+git -C ingetrazo-source checkout 7f8adf5334d6f3574e1c6269233d77f8251760c8
 ```
 
 Python 3.12 (64-bit) environment in `.venv` (git-ignored):
@@ -35,7 +35,7 @@ python -m venv .venv
 
 ## Tests
 
-Canonical full suite (about 435 tests, 100–120 s on Linux):
+Canonical full suite (about 455 tests; 100–120 s on native Linux, 10–15 min under WSL on a Windows drive):
 
 ```bash
 .venv/bin/python -m pytest tests -q --basetemp=.test-state/pytest
@@ -66,7 +66,7 @@ Useful scripts: `scripts/dev/preview.py` (open a demo in a test window), `script
 ## Icons, pictograms and layout
 
 - Every drawing is one SVG file in `newton/icons/`, named after the icon (`movable.svg` is `"movable"`). One concept has one drawing: the toolbar action "Movable" and the dropdown value "Movable" both use `movable`. The reverse is allowed: related actions may share a drawing when the meaning stays clear in context (`unlink` detaches a reference body and removes a connection; `connect` starts a connection and selects a connection object). Do not draw a new icon only to avoid reuse. Do not draw icons inline in Python.
-- File format: the common header (`icons.HEADER`, a 24 × 24 grid), then `<g id="ink">` with the shape and `<g id="accent">` with the defining detail. At runtime the ink becomes the palette's text colour, the accent the host accent (`views.theme.accent_color()`), and a separate all-grey pixmap serves the disabled state. Files without these groups (`status_error`, `status_warning`) keep their fixed signal colours.
+- File format: the common header (`icons.HEADER`, a 24 × 24 grid), then `<g id="ink">` with the shape and `<g id="accent">` with the defining detail. At runtime the ink becomes the host's icon line colour (`views.theme.icon_ink()`, 0.6.2 and later; the palette's text colour on 0.6.1), the accent the host accent (`views.theme.accent_color()`), and a separate all-grey pixmap serves the disabled state. Files without these groups (`status_error`, `status_warning`) keep their fixed signal colours.
 - Drawing rules, so the set stays uniform:
   - A body is a rounded square (`rx="1"`), 10 × 10 on its own, 7 × 7 when two bodies share the picture. A point mass in a physical pictogram (gravity, bounce, attraction) is a circle.
   - Ground is a line from x 3 to x 21; anchored ground carries the hatching of `fixed`.

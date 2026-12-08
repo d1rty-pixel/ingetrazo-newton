@@ -1,7 +1,7 @@
 """Newton's icon library: one SVG file per drawing in ``icons/``, looked up by file name.
 
-A drawing has two groups, like IngeTrazo's tool icons: ``ink`` (the shape, drawn in the palette's
-text colour) and ``accent`` (the defining detail, drawn in the host accent colour). A file without
+A drawing has two groups, like IngeTrazo's tool icons: ``ink`` (the shape, drawn in the host's icon
+line colour, or the palette's text colour on hosts without one) and ``accent`` (the defining detail, drawn in the host accent colour). A file without
 these groups, such as a status mark, keeps its own fixed colours. One concept has one drawing, so
 the toolbar, the dropdowns and the forms cannot drift apart."""
 import weakref
@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from functools import cache
 from pathlib import Path
 import shiboken6
+from PySide6.QtCore import QEvent,QObject
 from PySide6.QtGui import QIcon,QPixmap,QPalette
 from PySide6.QtWidgets import QApplication
 
@@ -50,13 +51,17 @@ def svg(name,ink,accent,size=24):
 
 
 def colours():
-    """(ink, accent, disabled grey) of the current palette and host accent."""
-    from views.theme import accent_color
+    """(ink, accent, disabled grey): the host's icon line colour and accent, the palette's grey."""
+    from views import theme
     app = QApplication.instance()
     palette = app.palette() if app else None
-    ink = palette.windowText().color().name() if palette else "#30343a"
+    if app is not None and hasattr(theme,"icon_ink"):
+        # 0.6.2 draws its own icons in this softer grey, 0.6.4 lets the user choose it.
+        ink = theme.icon_ink().name()
+    else:
+        ink = palette.windowText().color().name() if palette else "#30343a"
     grey = palette.color(QPalette.Disabled,QPalette.WindowText).name() if palette else "#9a9da3"
-    return ink,accent_color().name(),grey
+    return ink,theme.accent_color().name(),grey
 
 
 def _pixmap(text,size):
@@ -100,20 +105,42 @@ def dock_icon(dock,name):
     copies a dock's icon into its tab only when the tab forms, so a tab that already exists (a
     palette change) gets the new icon directly; the tab's data holds the dock's address."""
     window = dock.parentWidget()
-    if window is None or not hasattr(window,"set_dock_icon"):
+    # 0.6.4 can put the trays into a floating panels window, a child of the main window.
+    while window is not None and not hasattr(window,"set_dock_icon"):
+        window = window.parentWidget()
+    if window is None:
         return
-    drawn = icon(name)
-    dock.setWindowIcon(drawn)
+    # The host frames the icon of a tray it opened for a while (0.6.4), but redraws only its own.
+    window.set_dock_icon(dock,icon(name))
+    if dock not in _temporary_watch:
+        _temporary_watch[dock] = TemporaryWatch(dock,name)
+    drawn = dock.windowIcon()
     from PySide6.QtWidgets import QTabBar
     address = shiboken6.getCppPointer(dock)[0]
     for bar in window.findChildren(QTabBar):
-        if bar.parent() is not window:
-            continue
         for i in range(bar.count()):
             try:
                 if int(bar.tabData(i) or 0)==address:bar.setTabIcon(i,drawn)
             except (TypeError,ValueError):
                 pass
+
+
+class TemporaryWatch(QObject):
+    """Draws the tab icon again when the host opens or closes the tray for a while."""
+
+    def __init__(self,dock,name):
+        super().__init__(dock)
+        self.name = name
+        dock.installEventFilter(self)
+
+    def eventFilter(self,obj,event):
+        if (event.type()==QEvent.DynamicPropertyChange
+                and bytes(event.propertyName())==b"ingetrazo_temporary"):
+            dock_icon(obj,self.name)
+        return False
+
+
+_temporary_watch = weakref.WeakKeyDictionary()
 
 
 def repaint():

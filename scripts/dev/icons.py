@@ -20,8 +20,9 @@ from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication
 from newton import icons
 
-# (background, ink) close to IngeTrazo's light and dark palettes.
-THEMES = (("#fafafa", "#30343a"), ("#2b2d31", "#e4e6ea"))
+# (background, ink): IngeTrazo's light and dark backgrounds and its automatic icon line colours
+# (views/theme.py, ICON_INKS).
+THEMES = (("#fafafa", "#55595f"), ("#2b2d31", "#d9dce1"))
 
 
 def image(name, ink, accent, size):

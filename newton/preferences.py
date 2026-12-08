@@ -186,6 +186,9 @@ class NewtonPreferences(QWidget):
         st.setValue(profiles.STORE,json.dumps(self.draft.values,ensure_ascii=False,allow_nan=False))
         st.sync()
         execute(self.panel,command)
+        # After Apply the dialog stays open: a second Apply or OK must not run the same sync again.
+        self.profiles.sync_ids.clear();self.profiles.pending_links.clear();self.profiles.message.clear()
+        self.profiles.update_buttons()
         self.panel.refresh_profiles()
         if self.panel.profile_manager is not None:
             self.panel.profile_manager.refresh()
@@ -303,17 +306,29 @@ def install_preferences(panel):
             if owner is not None:
                 self.newton_page = NewtonPreferences(owner)
                 self._tabs.addTab(self.newton_page,tr("Newton"))
-                self.accepted.connect(self.newton_page.commit)
+                # 0.6.4 commits every page in apply(), which OK calls too; before that only OK applies.
+                if not hasattr(original,"apply"):
+                    self.accepted.connect(self.newton_page.commit)
+
+        def newton_valid(self):
+            if not hasattr(self,'newton_page'):return True
+            try:self.newton_page.profiles.prepare_sync()
+            except (ValueError,TypeError,KeyError) as exc:
+                page = self.newton_page
+                self._tabs.setCurrentWidget(page);page.tabs.setCurrentWidget(page.profiles)
+                page.profiles.message.setText(tr(str(exc)))
+                return False
+            return True
 
         def accept(self):
-            if hasattr(self,'newton_page'):
-                try:self.newton_page.profiles.prepare_sync()
-                except (ValueError,TypeError,KeyError) as exc:
-                    page = self.newton_page
-                    self._tabs.setCurrentWidget(page);page.tabs.setCurrentWidget(page.profiles)
-                    page.profiles.message.setText(tr(str(exc)))
-                    return
-            super().accept()
+            if self.newton_valid():super().accept()
+
+        if hasattr(original,"apply"):
+            def apply(self):
+                # Newton commits after the host's pages, as on OK.
+                if not self.newton_valid():return
+                super().apply()
+                if hasattr(self,'newton_page'):self.newton_page.commit()
 
     host.PreferencesDialog = PreferencesWithNewton
 

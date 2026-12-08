@@ -422,6 +422,7 @@ class NewtonPanel(QWidget):
             control.refresh_style()
         for key,action in self.actions.items():
             action.setIcon(icon("pause" if key=="play" and self.session.running else action.property("newton_icon")))
+        self.actions["play"].setProperty("newton_shown","pause" if self.session.running else "play")
         self.controls.refresh_icons()
         self.environment.restyle()
         redecorate()
@@ -707,7 +708,11 @@ class NewtonPanel(QWidget):
         self.actions["drag"].setEnabled(active and self.session.ready)
         self.actions["reset"].setEnabled(active)
         self.actions["play"].setEnabled(not active or self.session.ready)
-        self.actions["play"].setIcon(icon("pause" if active and self.session.running else "play"))
+        # refresh() runs every frame: setIcon always emits changed, and a floating toolbar lays out again
+        # on each one, which made its buttons flicker (the host moves them under its title strip afterwards).
+        shown = "pause" if active and self.session.running else "play"
+        if self.actions["play"].property("newton_shown")!=shown:
+            self.actions["play"].setIcon(icon(shown));self.actions["play"].setProperty("newton_shown",shown)
         if active:
             self.collision_view.stop()
             self.controls.refresh(self.control_rows,True)

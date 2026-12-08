@@ -6,9 +6,17 @@ Notable changes to Newton, the physics extension for IngeTrazo. Versions follow 
 
 ### Changed
 
+- Checked with IngeTrazo 0.6.4.2 (Extension API 2, unchanged).
+- Newton's icons are drawn in IngeTrazo's icon line colour (0.6.2 and later) instead of the text colour, so they match the host's own icons, and follow the *Icon line colour* chosen in IngeTrazo 0.6.4's preferences. On 0.6.1 they keep the text colour.
 - Checked with IngeTrazo 0.6.3.3 (Extension API 2, unchanged). With 0.6.3, Simplify Mesh no longer fails with an error during a simulation, and inserting a component from the library or *Place a Copy* is no longer started there at all. Key slots added or removed while the preferences are open appear in the shortcut page right away, with the menu they live in.
 - Checked with IngeTrazo 0.6.2.1 (Extension API 2, unchanged). *Add scene* in the host's new Scenes panel is refused during a simulation like every other model edit; on 0.6.1 the host failed with an error at that point.
 - IngeTrazo 0.6.2 shows the sidebar tabs as icons only: the Newton tab now shows a Newton's cradle (following light and dark themes and the accent colour) instead of the letter "N"; the toolbar button *Newton properties* shows the same drawing. On 0.6.1 the tab keeps its text as before; Newton still runs there.
+
+### Fixed
+
+- *Apply* in IngeTrazo's preferences (new in 0.6.4) now also applies the Newton page: settings, profile edits and queued profile syncs take effect at once and stay when the dialog is then cancelled. Before, Apply left the Newton page untouched and Cancel afterwards discarded it.
+- The Newton tab in the sidebar keeps its drawing when IngeTrazo 0.6.4 moves the side trays into their own floating window; there it no longer followed light and dark themes or accent changes. When the host opens the tray only for a while, its tab gets the host's dashed frame like the host's own trays.
+- The buttons of a floating *Newton Simulation* toolbar no longer flicker while a simulation runs. Newton set the play/pause icon again on every frame, and a floating toolbar lays its buttons out anew after each such change.
 
 ## 0.16.0 — 2026-11-11
 
